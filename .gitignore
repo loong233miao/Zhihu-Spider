@@ -1,5 +1,13 @@
 data/
 dist/
+/exports/
+/inbox/
+/saved/
+/job.json
+/reader.html
+/combined.md
+/index.md
+/text/
 config*.json
 !config.example.json
 *.jsonl
