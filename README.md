@@ -1,73 +1,59 @@
-# 知页 · ZhihuTextKit
+# 知乎爬虫
 
-**把知乎文章与回答保存为可检索、可回查的个人文库。** 按作者、关键词或指定问题收集可读取的文字，保留署名、原文链接和页面可见的时间。可直接在浏览器离线阅读，也可导出 Markdown 和 JSONL。
+**输入多个知乎作者的主页链接，批量爬取文章，合并保存为一个 Markdown 文件。**
 
-[快速开始](#快速开始) · [采集方式](#采集方式) · [配置参考](#配置参考) · [阅读与导出](#阅读与导出) · [常见问题](#常见问题) · [更新记录](CHANGELOG.md)
+保留正文、作者和原文链接，不下载图片，不生成摘要。支持自动去重、中断后继续采集和离线全文搜索。
 
-| 如果你想…… | 可以这样做 |
-| --- | --- |
-| 把几位作者的文章整理成一本文集 | 填写作者主页，运行 `articles`，打开合并文档 `combined.md` |
-| 比较同一问题下的不同观点 | 填写问题链接，运行 `questions`，在阅读页按作者筛选并回查原文 |
-| 围绕一个主题挑选长回答 | 用 `answers` 按关键词、赞同数和字数筛选，再从本地文库排除不相关内容 |
-| 已有一批知乎文字，想重新整理 | 用 `import` 导入 JSONL，直接离线搜索、排序和导出 |
+## 批量爬取作者文章
 
-知页只提取文字，不下载配图或视频，不生成摘要，不调用大模型。它不是知乎官方客户端，也不提供付费内容解锁或访问验证代办。
+准备好 Windows、Microsoft Edge、[Python 3.10+](https://www.python.org/downloads/windows/) 和 [PowerShell 7](https://learn.microsoft.com/zh-cn/powershell/scripting/install/installing-powershell-on-windows)。无需安装第三方 Python 包。
 
-## 快速开始
+1. **下载。** 点击 **Code → Download ZIP**，解压后双击 [start.cmd](start.cmd)，输入 `1` 创建 `config.json`。
+2. **填入作者主页。** 打开 `config.json`，将 `authors` 改成下面的格式，换成你要采集的作者链接，其他字段保留。
+3. **开始采集。** 保存配置，再次双击 `start.cmd`，输入 `4` 选择「作者文章」，确认有权采集后输入 `Y`。运行时请不要切换程序打开的 Edge 窗口中的标签页。
 
-### 1. 下载并试读
-
-在仓库首页选择 **Code → Download ZIP**，解压到可写入的目录。以下命令都在包含 `start.cmd` 的目录中运行。也可以用 Git 克隆：
-
-```powershell
-git clone https://github.com/loong233miao/ZhihuTextKit.git
-cd ZhihuTextKit
+```json
+{
+  "authors": [
+    "https://www.zhihu.com/people/author-a",
+    "https://www.zhihu.com/people/author-b"
+  ]
+}
 ```
 
-安装 [Python 3.10 或更高版本](https://www.python.org/downloads/windows/) 后，双击 [start.cmd](start.cmd)，输入 `3`。也可以在 PowerShell 中执行：
+上面只展示要修改的字段，不要覆盖整个[配置文件](config.example.json)。默认每位作者最多新增 **3 篇**，检查 **2 轮**。需要更多文章时，调大 `limit` 和 `pages`。实际数量取决于页面可读取的内容。
+
+## 文章保存在哪里？
+
+打开 `data/library/exports/` 中最新的目录：
+
+| 文件 | 用途 |
+| --- | --- |
+| `combined.md` | 合并阅读本次导出的全部文字 |
+| `text/` | 每篇文章单独保存为 Markdown |
+| `reader.html` | 双击离线阅读，按作者筛选或搜索正文 |
+
+多次采集共用同一个文库。只想导出文章、不包含回答时，在项目目录运行 `py -3 -m zhihutext export --kind article`。
+
+## 更多用法
+
+<details>
+<summary>命令行、离线演示和回答采集</summary>
+
+在包含 `start.cmd` 的目录打开 PowerShell。下面四条命令分别用于离线演示、创建配置、检查环境和预览文章采集任务。预览前请先填写 `authors`。
 
 ```powershell
 py -3 -m zhihutext demo
-```
-
-终端会打印阅读页、合并文档和 ZIP 的路径。打开 `reader.html`，搜索“通勤”，应只剩一条回答。演示使用 **1 篇虚构文章和 2 条虚构回答**，无需联网或登录，不写入个人文库。
-
-### 2. 检查采集环境
-
-| 运行方式 | 环境要求 |
-| --- | --- |
-| 离线演示、导入、统计、导出 | Python 3.10+，只使用标准库，无需 `pip install` |
-| 知乎网页采集 | 另需 Windows 桌面、Microsoft Edge 和 [PowerShell 7](https://learn.microsoft.com/zh-cn/powershell/scripting/install/installing-powershell-on-windows)（建议 7.4+，命令为 `pwsh`） |
-| 查看已导出的 `reader.html` | 支持 JavaScript 的现代浏览器，无需 Python 或本地服务器 |
-
-```powershell
 py -3 -m zhihutext init
 py -3 -m zhihutext doctor
+py -3 -m zhihutext articles --dry-run
 ```
 
-菜单 `1` 和 `2` 分别对应这两条命令。`init` 从 [配置模板](config.example.json) 创建 `config.json`，不会覆盖已有文件。`doctor` 检查本地环境和配置格式，不测试知乎的登录状态或页面可用性。
-
-### 3. 运行第一个任务
-
-默认配置已填入关键词“读书方法”。先预览目标和数量上限，再决定是否访问知乎：
-
-```powershell
-py -3 -m zhihutext answers --dry-run
-```
-
-确认具备采集权限后，在菜单选择 `6` 并输入 `Y`，或直接运行以下命令：
-
-```powershell
-py -3 -m zhihutext answers
-```
-
-程序会在独立的 Edge 窗口中读取页面。运行时请勿更改该窗口的网址或标签页。默认检查最多 **2 轮**，尝试保存最多 **3 条**不少于 **100 赞、600 个非空白字符**的回答。可能没有符合条件的结果。
-
-## 采集方式
+菜单 `3` 的离线演示包含 1 篇虚构文章和 2 条虚构回答，无需访问知乎。菜单 `2` 检查本机环境与配置格式，不测试登录状态。
 
 | 菜单 | 命令 | 配置字段 | 识别依据 |
 | --- | --- | --- | --- |
-| 4 | `articles` | `authors` | 文章直链与作者主页一致 |
+| 4 | `articles` | `authors` | 核对文章署名链接与指定作者主页是否一致 |
 | 5 | `author-answers` | `authors` | 回答署名链接与指定作者一致 |
 | 6 | `answers` | `keywords` | 按词检索，在当前已加载的候选中优先处理高赞回答 |
 | 7 | `questions` | `questions` | 回答直链中的问题 ID 与指定问题一致 |
@@ -81,7 +67,10 @@ py -3 -m zhihutext author-answers
 
 四个采集命令都接受 `--dry-run` 和 `--config`。例如 `py -3 -m zhihutext questions --config config.personal.json --dry-run` 只预览另一份配置，不打开浏览器。去掉 `--dry-run` 会直接联网。切换配置不会隔离文库。
 
-## 配置参考
+</details>
+
+<details>
+<summary>完整配置示例与参数说明</summary>
 
 将以下示例中的作者和问题替换为真实目标，使用 UTF-8 保存为 `config.json`。请保留所有字段，不使用的数组填 `[]`。
 
@@ -111,7 +100,10 @@ py -3 -m zhihutext author-answers
 
 例如，设置 2 位作者和 `limit: 3`，单次运行 `articles` 最多保存 6 条新候选。即使回答门槛都设为 `0`，工具仍会跳过无法确认赞同数或原文链接的回答。
 
-## 阅读与导出
+</details>
+
+<details>
+<summary>导出专题、导入已有文字与 JSONL 字段</summary>
 
 演示使用 `data/demo/`。其余任务共享 `data/library/`，每次成功导出会在 `data/library/exports/` 下生成一个独立目录及同名 ZIP。程序会逐个回读压缩后的文件，比对内容是否一致。
 
@@ -147,7 +139,10 @@ py -3 -m zhihutext import .\input.jsonl
 
 可选字段包括 `profile`、`date`、`votes` 和 `display`。导入时不应用在线赞同数和字数门槛。若某行的 ID 与直链不一致，导入会在该行停止，已保存的记录不会丢失。修正后重新运行即可。
 
-## 常见问题
+</details>
+
+<details>
+<summary>常见问题：漏采、续采、重复文章与环境检查</summary>
 
 **为什么没有新增，或比页面显示的数量少？** 先用 `stats` 查看是否已入库，再检查目标链接和回答门槛。页面排序、加载轮数、可访问性信息和网页改版都可能影响结果。指定问题时，如果无法从卡片确认回答直链，工具会跳过该条，不会猜测 ID。结果不保证覆盖全部内容。
 
@@ -159,13 +154,10 @@ py -3 -m zhihutext import .\input.jsonl
 
 **遇到登录、验证或访问限制怎么办？** 停止任务，在知乎官方页面检查访问状态。程序不读取账号密码或 Cookie，不自动完成验证。图片、视频、评论、未加载和受限内容不在采集范围内；依赖图表或公式的段落应回查原文。
 
-## 隐私与使用边界
+</details>
 
-- 请先确认平台规则以及采集、保存、转载或训练的授权。高赞不代表内容已经核实，分组导出也不代表取得使用许可。需要固定评测样本时，请保存同一批次的导出快照。
-- `reader.html` **包含正文**。分享阅读页、合并文档或 ZIP 等同于分享其中的内容。工具不会自动隐藏个人信息，请先检查署名、正文及外链。
-- `config.json`、`data/` 与 `dist/` 已列入 [忽略规则](.gitignore)。不要把本地配置或个人文库手工上传到代码仓库。
-
-## 开发与验证
+<details>
+<summary>开发、测试与打包</summary>
 
 ```powershell
 py -3 -B -m unittest discover -s tests
@@ -175,3 +167,13 @@ py -3 -B package_source.py
 ```
 
 单元测试和 Edge 自检均不连接知乎，不能代替线上页面兼容性验证。[打包脚本](package_source.py) 只收录清单中的源码、文档及测试，生成 `dist/ZhihuTextKit-1.0.0-source.zip`，已有同名包时拒绝覆盖。
+
+</details>
+
+## 使用须知
+
+- 请先确认平台规则以及采集、保存、转载或训练的授权。高赞不代表内容已经核实，分组导出也不代表取得使用许可。需要固定评测样本时，请保存同一批次的导出快照。
+- `reader.html` **包含正文**。分享阅读页、合并文档或 ZIP 等同于分享其中的内容。工具不会自动隐藏个人信息，请先检查署名、正文及外链。
+- `config.json`、`data/` 与 `dist/` 已列入 [忽略规则](.gitignore)。不要把本地配置或个人文库手工上传到代码仓库。
+
+[更新记录](CHANGELOG.md)
