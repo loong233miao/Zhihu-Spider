@@ -29,7 +29,7 @@ def demo():
 
 
 def doctor():
-    print(f'ZhihuTextKit {__version__} · Python {sys.version.split()[0]}')
+    print(f'Zhihu-Spider {__version__} · Python {sys.version.split()[0]}')
     print('PowerShell 7：' + ('已找到' if shutil.which('pwsh') else '未找到'))
     edge = any((Path(os.environ[key]) / 'Microsoft/Edge/Application/msedge.exe').is_file()
                for key in ('ProgramFiles(x86)', 'ProgramFiles', 'LOCALAPPDATA') if key in os.environ)
@@ -126,7 +126,7 @@ def execute(args, interactive=False):
 
 
 def menu():
-    print('知乎爬虫 · 想保存作者的文章，直接选 4\n'
+    print('Zhihu-Spider · 知乎爬虫\n想保存作者的文章，直接选 4\n'
           '1 创建配置   2 环境检查   3 离线演示\n'
           '4 作者文章   5 作者回答   6 搜索回答   7 指定问题\n'
           '8 导出文库   9 文库统计   0 退出')

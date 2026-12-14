@@ -21,7 +21,7 @@ def build():
     output.mkdir(exist_ok=True)
     if output.resolve() != output:
         raise ValueError('dist 必须是项目内的普通目录。')
-    name = f'ZhihuTextKit-{__version__}'
+    name = f'Zhihu-Spider-{__version__}'
     files = {}
     for relative in SOURCES:
         source = ROOT / relative
