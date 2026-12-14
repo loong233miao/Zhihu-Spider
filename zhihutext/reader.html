@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>知页 · 我的知乎文字库</title>
+<style>
+:root {color-scheme:light;--ink:#182d3b;--muted:#586f7b;--rule:#dce4e6;--paper:#fff;--soft:#f4f7f8;--active:#e3f1ed;--accent:#096952}
+* {box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{display:grid;grid-template-columns:clamp(315px,30vw,440px) 1fr;height:100dvh}aside{background:var(--soft);border-right:1px solid var(--rule);display:flex;flex-direction:column;min-height:0}
+header{padding:23px 20px 12px}strong{font:700 23px Georgia,serif;letter-spacing:-.6px}strong span{color:var(--accent)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}small,#meta,#count{color:var(--muted);font-size:13px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 12px}.tools input[type=search]{grid-column:1/-1}
+input,select,button{font:inherit;color:inherit;border:1px solid var(--rule);border-radius:8px;background:var(--paper);min-width:0;padding:7px 10px;font-size:14px}
+button,select{cursor:pointer}button:hover{color:var(--accent);border-color:var(--accent)}button:disabled{opacity:.4;cursor:default}
+#list{overflow-y:auto;padding:0 12px 22px}#list button{display:block;width:100%;text-align:left;overflow-wrap:anywhere;margin-top:3px;background:transparent;border:1px solid transparent;padding:13px 12px}
+#list button[aria-current=true]{background:var(--active);border-color:var(--rule);color:var(--accent)}#list b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.5}
+#list small{display:block;margin-top:6px}#list .more{text-align:center;color:var(--accent)}article{min-width:0;overflow:auto;scrollbar-gutter:stable}
+.page{max-width:790px;margin:auto;padding:32px clamp(18px,4vw,54px) 80px}.page .bar{border-bottom:1px solid var(--rule);padding-bottom:18px}a{color:var(--accent);font-size:14px;text-decoration:none}
+h1{font-size:clamp(24px,2.45vw,34px);line-height:1.4;overflow-wrap:anywhere;margin:35px 0 14px}#body{font:18px/2 Georgia,"Songti SC",SimSun,serif;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:30px}
+#meta{overflow-wrap:anywhere}.actions{display:flex;gap:6px}#nav{display:none}
+@media(max-width:760px){main{display:block}aside,article{height:100dvh}article,main.open aside{display:none}main.open article,#nav{display:block}.page{padding-top:15px}#body{font-size:17px}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e4edec;--muted:#a5babd;--rule:#354348;--paper:#182126;--soft:#10191d;--active:#1d3835;--accent:#8fd9c5}}
+</style>
+</head>
+<body>
+<main id="app">
+<aside><header><div class="bar"><strong>知页 <span>/</span> 文库</strong><small>本地阅读 · 离线版</small></div>
+<div class="tools">
+<input aria-label="全文搜索" id="search" type="search" placeholder="搜索标题、作者或正文">
+<select id="kind" aria-label="类型"><option value="">全部类型</option><option value="article">文章</option><option value="answer">回答</option></select>
+<select id="order" aria-label="排序"><option value="votes">赞同最多</option><option value="date">日期最新</option><option value="chars">篇幅最长</option></select>
+<select id="author" aria-label="作者"><option value="">所有作者</option></select>
+<input id="votes" type="number" min="0" aria-label="最低赞同数" placeholder="最低赞同数">
+</div><div class="bar"><span id="count" aria-live="polite"></span><button id="reset">清除筛选</button></div></header>
+<div id="list"></div></aside>
+<article id="reading"><div class="page"><div class="bar"><button id="nav">目录</button><div class="actions"><button id="back">上一篇</button><button id="next">下一篇</button></div>
+<a id="source" rel="noreferrer noopener" target="_blank">知乎原文 ↗</a></div>
+<h1 id="title"></h1><div id="meta"></div><div id="body"></div></div></article>
+</main>
+<script type="application/json" id="records">__RECORDS__</script>
+<script>
+const byId = id => document.getElementById(id);
+const entries = JSON.parse(byId('records').textContent);
+const compactView = window.matchMedia('(max-width:760px)');
+compactView.addEventListener('change', () => byId('app').classList.remove('open'));
+const controls = ['search','kind','order','author','votes'];
+let matches = [], current = 0, limit = 100;
+for (const name of [...new Set(entries.map(row => row.author))].sort((left,right) => left.localeCompare(right,'zh'))) {
+  byId('author').add(new Option(name, name));
+}
+function info(row) {
+  return [row.kind === 'article' ? '文章' : '回答',row.author,row.display ? row.display+' 赞同' : '',row.chars+' 字'].filter(Boolean).join(' · ');
+}
+function read(index, open) {
+  current = index;
+  const row = matches[index];
+  if (open && row && compactView.matches) byId('app').classList.add('open');
+  byId('title').textContent = row ? row.title : '没有匹配的内容';
+  byId('body').textContent = row ? row.body : '请尝试其他关键词或清除筛选。';
+  byId('meta').textContent = row ? [info(row),row.date].filter(Boolean).join(' · ') : '';
+  byId('back').disabled = index <= 0;
+  byId('next').disabled = index >= matches.length-1;
+  byId('source').hidden = !row;
+  if (row) byId('source').href = row.url;
+  byId('reading').scrollTop = 0;
+  if (index >= limit) { limit += 100; draw(); }
+  const list = byId('list');
+  list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  if (row) {
+    list.children[index].setAttribute('aria-current','true');
+    if (open) list.children[index].scrollIntoView({block:'nearest'});
+  }
+}
+function draw() {
+  const list = byId('list');
+  list.replaceChildren();
+  matches.slice(0,limit).forEach((row,index) => {
+    const button = document.createElement('button');
+    const name = document.createElement('b'), detail = document.createElement('small');
+    name.textContent = row.title; detail.textContent = info(row);
+    button.append(name,detail);
+    if (index===current) button.setAttribute('aria-current','true');
+    button.onclick = () => read(index,true);
+    list.append(button);
+  });
+  if (matches.length > limit) {
+    const more = document.createElement('button');
+    more.className='more'; more.textContent='显示更多'; more.onclick=()=>{limit+=100;draw();}; list.append(more);
+  }
+}
+function refresh() {
+  const [search,kind,order,author,votes] = controls.map(key => byId(key).value);
+  const term = search.trim().toLowerCase();
+  const weight = row => order === 'date' ? Number(row.date.replace(/\D/g,'').slice(0,12).padEnd(12,'0')) : (row[order] ?? -1);
+  matches = entries.filter(row => (!kind || row.kind===kind) && (!author || row.author===author) &&
+    (row.votes ?? 0) >= Number(votes) && (!term || [row.title,row.author,row.body].some(text=>text.toLowerCase().includes(term))))
+    .sort((left,right)=>weight(right)-weight(left));
+  byId('count').textContent = `匹配 ${matches.length} / ${entries.length} 篇`;
+  current=0; limit=100; draw(); read(0,false); byId('list').scrollTop=0;
+}
+let timer;
+for (const key of controls) byId(key).oninput=()=>{clearTimeout(timer);timer=setTimeout(refresh,150);};
+byId('reset').onclick=()=>{for (const key of controls) byId(key).value=key==='order'?'votes':'';refresh();};
+byId('back').onclick=()=>read(current-1,true);
+byId('next').onclick=()=>read(current+1,true);
+byId('nav').onclick=()=>byId('app').classList.remove('open');
+refresh();
+</script>
+</body>
+</html>
