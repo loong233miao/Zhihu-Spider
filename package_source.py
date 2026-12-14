@@ -12,7 +12,7 @@ SOURCES = (
     '.gitattributes', '.gitignore', 'README.md', 'CHANGELOG.md', 'config.example.json',
     'start.cmd', 'package_source.py', 'zhihutext/__init__.py', 'zhihutext/reader.html',
     'zhihutext/__main__.py', 'zhihutext/cli.py', 'zhihutext/core.py',
-    'zhihutext/edge.ps1', 'zhihutext/zhihu.py', 'tests/test_library.py', 'tests/test_zhihu.py',
+    'zhihutext/edge.ps1', 'zhihutext/zhihu.py', 'tests/test_cli.py', 'tests/test_library.py', 'tests/test_zhihu.py',
 )
 
 
