@@ -1,46 +1,102 @@
 # 知乎爬虫
 
-输入一个或多个知乎作者的主页链接，批量爬取文章并保存为 Markdown。每篇文章都保留作者和原文链接，也可以合并成一个文件，方便离线阅读和搜索。
+想把喜欢的知乎作者写过的文章存下来慢慢看？把主页链接贴进来，就能批量保存。一次贴好几位作者的也行，不用再一篇篇点开、复制、粘贴。
 
-工具只保存文字，不下载图片，不生成摘要。也支持按作者、关键词或指定问题收集回答。
+每篇文章都能单独打开，也能合成一本文集。**只存文字，不下载图片，不做总结。** 标题、作者和原文链接都留着，以后想回知乎看评论，点一下就能回去。
 
-## 怎么用
+## 想存什么？
 
-网页采集需要 Windows、Microsoft Edge、[Python 3.10+](https://www.python.org/downloads/windows/) 和 [PowerShell 7](https://learn.microsoft.com/zh-cn/powershell/scripting/install/installing-powershell-on-windows)。不需要安装第三方 Python 包。
-
-1. 在 GitHub 点击 **Code → Download ZIP**，解压后双击 [start.cmd](start.cmd)，输入 `1` 创建 `config.json`。
-2. 打开 `config.json`，把 `"authors": [],` 这一行替换成下面的内容。将示例链接换成你要采集的作者主页，保留其他设置。
-
-   ```text
-   "authors": [
-     "https://www.zhihu.com/people/author-a",
-     "https://www.zhihu.com/people/author-b"
-   ],
-   ```
-
-3. 保存配置，再次双击 `start.cmd`，输入 `4` 选择「作者文章」，确认后输入 `Y`。采集时请勿切换程序打开的 Edge 窗口中的标签页。
-
-默认每位作者每次最多新增 **3 篇**，最多翻 **2 轮**。想多爬一些，可以调大 [配置文件](config.example.json) 里的 `limit` 和 `pages`。中途停止后，重新运行即可跳过已保存的文章。
-
-## 结果保存在哪里？
-
-打开 `data/library/exports/` 下最新的文件夹：
-
-- `combined.md`：合并后的文集。
-- `text/`：每篇内容单独保存为一个 Markdown 文件。
-- `reader.html`：双击打开，在浏览器里离线搜索、筛选和阅读。
-- `records.jsonl`：每行一条记录，方便用其他工具处理。
-
-文章和回答共用一个本地文库。如果只想导出文章，在项目目录打开 PowerShell，运行 `py -3 -m zhihutext export --kind article`。
-
-## 怎么爬回答？
-
-| 想收集的内容 | 在 `config.json` 里填写 | 启动菜单 |
+| 我想…… | 选哪个 | 贴什么 |
 | --- | --- | --- |
-| 某位作者写过的回答 | `authors`：作者主页链接 | `5` 作者回答 |
-| 与某个主题相关的回答 | `keywords`：搜索关键词 | `6` 搜索回答 |
-| 同一个问题下的不同回答 | `questions`：知乎问题链接 | `7` 指定问题 |
+| 把几位作者的文章攒在一起看 | `4` 作者文章 | 作者主页链接 |
+| 只看某位作者写过的回答 | `5` 作者回答 | 还是作者主页链接 |
+| 找找大家怎么聊某个话题 | `6` 搜索回答 | 关键词，比如「怎么做读书笔记」 |
+| 把同一个问题下的回答放在一起对照 | `7` 指定问题 | 问题页链接，不是某条回答的链接 |
 
-默认只保存至少 **100 赞、600 个非空白字符**的回答。修改 `min_votes` 和 `min_chars` 即可调整门槛。这两个设置不影响文章采集。
+## 自己用，怎么开始？
 
-请遵守知乎平台规则，仅采集有权保存的内容。工具只能读取页面上可见的文字，不保证采全。遇到登录或验证提示时，请先停止任务并在知乎页面检查访问状态。
+在 Windows 电脑上，点仓库右上方的 **Code → Download ZIP**，把下载的压缩包解压。第一次用需要装好 Edge、[Python 3.10 或更新版](https://www.python.org/downloads/windows/) 和 [PowerShell 7](https://learn.microsoft.com/zh-cn/powershell/scripting/install/installing-powershell-on-windows)。
+
+拿保存文章来说：
+
+1. 双击 **`start.cmd`**，输入 **`4`**，按回车。
+2. 把作者主页链接贴进去。可以一行一个，也可以用空格隔开。贴完按回车，看到空白的 `>` 再按一次回车。
+3. 想给每人存几篇，就填几。第一次建议直接按回车，先试 **每人 3 篇**。名单没问题，输入 **`Y`** 开始。
+
+等它跑完，按窗口里给出的路径，双击 **`reader.html`** 就能看。下次只记得文中一句话，忘了标题？在阅读页里搜那句话就行，断网也能搜。
+
+还不确定电脑上装齐了没有？选 `2` 检查。只想先看看阅读页长什么样？选 `3`，用自带的虚构例子试一下，不会访问知乎。
+
+## 也可以让 AI 帮你跑（Agent）
+
+如果你用的 AI 能在这台 Windows 电脑上打开文件夹、运行命令，就让它打开刚才解压的文件夹。把下面这段话发给它，最后贴上你的链接：
+
+```text
+帮我用这个文件夹里的知乎爬虫，把下面几位作者的文章存到电脑上，每人先存 3 篇。
+只要原文和出处，不要图片，不用总结，也别把内容上传到别处。
+先用 --dry-run 给我看看作者名单和篇数，等我说“开始”再跑。
+碰到登录或验证就停下来叫我。完成后告诉我新存了几篇，点哪个文件能看。
+
+作者主页：
+```
+
+想换个用法？把第一句改成「帮我找关于读书笔记的回答，至少 200 赞、800 字，先存 5 条」就行。只会聊天、不能操作你电脑的 AI 可以教你怎么做，但没法替你运行。
+
+## 存好的文章在哪儿？
+
+打开 `data/library/exports/` 里最新的文件夹。**平时看文章，打开第一个就够了。**
+
+| 文件 | 怎么用 |
+| --- | --- |
+| `reader.html` | 离线阅读。搜标题、作者和正文，筛选文章或回答，按赞同数、日期或篇幅排序。 |
+| `combined.md` | 所有正文合成一份 Markdown 文档，方便放进笔记软件。 |
+| `index.md` 和 `text/` | 前者是目录，后者一篇一个文件，想单独留哪篇就拿哪篇。 |
+
+文章和回答存在同一个文库里。每次默认导出**整个文库**，不只是刚存的几篇。选 `8` 可以重新导出，选 `9` 可以看存了多少篇文章、多少条回答，一共有多少字。
+
+## 可能会碰到的问题
+
+**填了 20 篇，为什么只存了几篇？** 数字是上限。默认每位作者最多往下找 2 轮，已经存过的链接或相同正文会跳过。回答还会挑一遍：默认至少 100 赞、正文至少 600 字（不算空白），文章不受这两个条件限制。
+
+**中途停了怎么办？** 已经存好的还在。选 `8` 可以先导出，再用同一批链接重跑。它会从头找，跳过存过的内容，不会从上次那一页继续。
+
+**能把一个作者的文章全存下来吗？** 不敢保证。它只能读到 Edge 页面上能看到的文字。运行时别切换它打开的标签页。遇到登录或验证，先停下来，自己在知乎处理。请遵守知乎的使用规则，只保存你有权保存的内容。
+
+<details>
+<summary>想多存几篇、改回答门槛，或者经常用同一批作者？</summary>
+
+菜单选 `1` 会生成 `config.json`，已有文件不会被覆盖。用记事本打开，改完保存，下次启动就生效。不改也能直接用。
+
+- `limit` 是每位作者、每个关键词或每个问题一次最多新增几条；`pages` 是最多找几轮。想多看几页，改后者。
+- `min_votes` 是回答至少要有多少赞，`min_chars` 是正文至少有多少个非空白字符。不想筛选就都填 `0`。
+- `authors`、`keywords`、`questions` 分别放常用作者主页、关键词、问题链接。比如把 `"authors": []` 改成 `"authors": ["https://www.zhihu.com/people/author-a"]`，把 `author-a` 换成真实的主页 ID。下次问你要链接时，直接回车就会用这份名单。
+- 菜单里临时贴的链接和填写的篇数只管这一次，不会改掉配置。多个关键词用分号或换行隔开。
+
+</details>
+
+<details>
+<summary>给 Agent 和习惯用命令行的朋友</summary>
+
+在解压后的文件夹里打开 PowerShell。下面两条都是预览，不访问知乎、不写入文库。把示例链接换成自己的，确认名单和数量后，去掉末尾的 `--dry-run` 再运行。
+
+```powershell
+py -3 -m zhihutext articles --target https://www.zhihu.com/people/author-a --target https://www.zhihu.com/people/author-b --limit 3 --dry-run
+py -3 -m zhihutext answers --target "读书笔记" --min-votes 200 --min-chars 800 --limit 5 --dry-run
+```
+
+保存作者的回答用 `author-answers`，指定问题用 `questions`。每个链接或关键词前各加一个 `--target`，用 `--pages` 调整查找轮数。直接给 `--target` 时用默认设置；要沿用个人设置，加 `--config config.json`。不传 `--target` 时，默认从 `config.json` 读名单。
+
+已经存好的内容，也可以挑出来再导出：
+
+```powershell
+py -3 -m zhihutext export --kind article
+py -3 -m zhihutext export --kind answer --contains "笔记" --min-votes 200 --sort votes
+```
+
+`--author` 按作者筛，`--exclude` 排除指定词，`--min-chars` 筛篇幅。`--sort` 可以填 `votes`（赞同）、`date`（日期）或 `chars`（篇幅）。运行 `py -3 -m zhihutext --help` 查看全部命令。
+
+每次导出还会生成同名 ZIP 和 `records.jsonl`（每行一条记录）。需要分开处理时，`candidate.jsonl` 和 `eval.jsonl` 已按文章作者或回答所属问题分组，约五分之一的组留作评估。用 `py -3 -m zhihutext import records.jsonl` 可以导入相同格式的知乎记录，把文件名换成实际路径即可。
+
+阅读页、文档和压缩包里都有正文，分享源码时请别把它们一起发出去。
+
+</details>
