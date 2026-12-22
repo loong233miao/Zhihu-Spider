@@ -131,3 +131,5 @@ py -3 -m unittest discover -s tests -v
 - 工具仅处理 Edge 页面中用户有权访问且实际可见的文字，**不下载图片、不保证覆盖全部内容，也不绕过登录或人机验证**。
 - 在线采集前请确认遵守知乎平台规则与内容版权要求，仅保存自己有权归档的内容。
 - 本次升级前后的自动化测试均在离线环境执行，新版知乎线上页面结构变动时需按需回归调整解析器。
+
+> 模块与测试目录导览见 [`zhihutext/README.md`](zhihutext/README.md)、[`tests/README.md`](tests/README.md) 与 [`docs/README.md`](docs/README.md)。
