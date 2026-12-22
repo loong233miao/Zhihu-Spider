@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 260" width="1120" height="260" role="img" aria-label="Zhihu-Spider Pipeline">
+  <defs>
+    <marker id="arr-t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,1 L8,4.5 L0,8 Z" fill="#0F766E"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="260" rx="18" fill="#F0FDFA" stroke="#99F6E4"/>
+  <text x="40" y="42" font-family='ui-monospace, SFMono-Regular, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace' font-size="12" font-weight="700" fill="#0F766E" letter-spacing="1.6">LOCAL-FIRST PIPELINE · AGENT-FRIENDLY CLI</text>
+  <text x="40" y="72" font-family='ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif' font-size="24" font-weight="800" fill="#134E4A">Zhihu-Spider — 从链接输入到离线可检索文库的完整流水线</text>
+
+  <g transform="translate(40, 102)" font-family='ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif'>
+    <!-- Box 1 -->
+    <rect x="0" y="0" width="184" height="122" rx="12" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.5"/>
+    <text x="92" y="28" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace' font-size="11" font-weight="700" fill="#0F766E">01 · INPUT</text>
+    <text x="92" y="54" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0F172A">多入口任务源</text>
+    <text x="92" y="76" text-anchor="middle" font-size="11.5" fill="#475569">作者主页 · 关键词</text>
+    <text x="92" y="94" text-anchor="middle" font-size="11.5" fill="#475569">问题链接 · JSONL 导入</text>
+    <text x="92" y="111" text-anchor="middle" font-size="10.5" fill="#0F766E">start.cmd / CLI / Agent</text>
+    <line x1="188" y1="61" x2="208" y2="61" stroke="#0F766E" stroke-width="2" marker-end="url(#arr-t)"/>
+
+    <!-- Box 2 -->
+    <rect x="212" y="0" width="184" height="122" rx="12" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.5"/>
+    <text x="304" y="28" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace' font-size="11" font-weight="700" fill="#0F766E">02 · PREFLIGHT</text>
+    <text x="304" y="54" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0F172A">自检与预览确认</text>
+    <text x="304" y="76" text-anchor="middle" font-size="11.5" fill="#475569">doctor 环境诊断</text>
+    <text x="304" y="94" text-anchor="middle" font-size="11.5" fill="#475569">--dry-run 参数预览</text>
+    <text x="304" y="111" text-anchor="middle" font-size="10.5" fill="#0F766E">确认后再联网执行</text>
+    <line x1="400" y1="61" x2="420" y2="61" stroke="#0F766E" stroke-width="2" marker-end="url(#arr-t)"/>
+
+    <!-- Box 3 -->
+    <rect x="424" y="0" width="194" height="122" rx="12" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.5"/>
+    <text x="521" y="28" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace' font-size="11" font-weight="700" fill="#0F766E">03 · COLLECT</text>
+    <text x="521" y="54" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0F172A">Edge + PowerShell 7</text>
+    <text x="521" y="76" text-anchor="middle" font-size="11.5" fill="#475569">按轮次读取可见文字</text>
+    <text x="521" y="94" text-anchor="middle" font-size="11.5" fill="#475569">遇登录 / 验证暂停</text>
+    <text x="521" y="111" text-anchor="middle" font-size="10.5" fill="#B45309">人工接管 · 不绕过验证</text>
+    <line x1="622" y1="61" x2="642" y2="61" stroke="#0F766E" stroke-width="2" marker-end="url(#arr-t)"/>
+
+    <!-- Box 4 -->
+    <rect x="646" y="0" width="184" height="122" rx="12" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.5"/>
+    <text x="738" y="28" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace' font-size="11" font-weight="700" fill="#0F766E">04 · FILTER</text>
+    <text x="738" y="54" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0F172A">筛选与跨任务去重</text>
+    <text x="738" y="76" text-anchor="middle" font-size="11.5" fill="#475569">min_votes · min_chars</text>
+    <text x="738" y="94" text-anchor="middle" font-size="11.5" fill="#475569">链接 ID / 正文去重</text>
+    <text x="738" y="111" text-anchor="middle" font-size="10.5" fill="#0F766E">records.jsonl 持久化</text>
+    <line x1="834" y1="61" x2="854" y2="61" stroke="#0F766E" stroke-width="2" marker-end="url(#arr-t)"/>
+
+    <!-- Box 5 -->
+    <rect x="858" y="0" width="182" height="122" rx="12" fill="#134E4A"/>
+    <text x="949" y="28" text-anchor="middle" font-family='ui-monospace, SFMono-Regular, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace' font-size="11" font-weight="700" fill="#5EEAD4">05 · EXPORT</text>
+    <text x="949" y="54" text-anchor="middle" font-size="14.5" font-weight="700" fill="#FFFFFF">多格式离线归档</text>
+    <text x="949" y="76" text-anchor="middle" font-size="11.5" fill="#CCFBF1">reader.html · combined.md</text>
+    <text x="949" y="94" text-anchor="middle" font-size="11.5" fill="#CCFBF1">index.md · text/ · ZIP</text>
+    <text x="949" y="111" text-anchor="middle" font-size="10.5" fill="#99F6E4">支持离线二次筛选导出</text>
+  </g>
+</svg>
