@@ -1,4 +1,5 @@
 @echo off
+:: Windows double-click launcher for Zhihu-Spider interactive menu
 setlocal
 cd /d "%~dp0"
 py -3 -c "import sys; sys.exit(sys.version_info < (3, 10))" >nul 2>&1
