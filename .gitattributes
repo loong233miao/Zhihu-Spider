@@ -1,3 +1,4 @@
+# 统一文本换行符：保持 Windows 脚本 CRLF 与文档/模板 LF
 * text=auto
 *.py text eol=lf
 *.ps1 text eol=lf
